@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>风控鹰眼 - 系统总流程架构图</title>
+    <!-- 引入 Tailwind CSS 进行布局修饰 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Mermaid.js 用于绘图 -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <!-- 引入 svg-pan-zoom 用于缩放拖拽 -->
+    <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+    
+    <style>
+        body { background-color: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', sans-serif; overflow: hidden; }
+        #diagram-container { width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
+        
+        /* 自定义 Mermaid 样式覆盖 */
+        .node rect, .node circle, .node polygon { stroke-width: 2px; }
+        .edgePath .path { stroke-width: 2px !important; }
+        
+        /* 浮动控制面板 */
+        .controls {
+            position: absolute; bottom: 20px; right: 20px; z-index: 100;
+            background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(5px);
+            padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+            display: flex; gap: 10px;
+        }
+        .btn {
+            background: #3b82f6; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px;
+            transition: all 0.2s;
+        }
+        .btn:hover { background: #2563eb; }
+        
+        /* 标题样式 */
+        .header-overlay {
+            position: absolute; top: 20px; left: 20px; z-index: 100;
+            background: rgba(15, 23, 42, 0.8); padding: 15px; border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 标题层 -->
+    <div class="header-overlay">
+        <h1 class="text-2xl font-bold text-white tracking-wide">风控鹰眼 (Hawkeye)</h1>
+        <p class="text-sm text-blue-400 mt-1">基于多 Agent 协同的社交媒体反洗钱全链路流程图</p>
+        <div class="mt-2 flex gap-2 text-xs text-slate-400">
+            <span class="flex items-center"><span class="w-2 h-2 bg-purple-500 rounded-full mr-1"></span> 数据流</span>
+            <span class="flex items-center"><span class="w-2 h-2 bg-green-500 rounded-full mr-1"></span> 决策流</span>
+            <span class="flex items-center"><span class="w-2 h-2 bg-orange-500 rounded-full mr-1"></span> 反馈闭环</span>
+        </div>
+    </div>
+
+    <!-- 图表容器 -->
+    <div id="diagram-container">
+        <!-- Mermaid 代码定义 -->
+        <pre class="mermaid">
+            %%{
+              init: {
+                'theme': 'base',
+                'themeVariables': {
+                  'primaryColor': '#1e293b',
+                  'primaryTextColor': '#e2e8f0',
+                  'primaryBorderColor': '#3b82f6',
+                  'lineColor': '#64748b',
+                  'secondaryColor': '#0f172a',
+                  'tertiaryColor': '#1e1e1e',
+                  'fontFamily': 'arial'
+                }
+              }
+            }%%
+            
+            flowchart TD
+                %% 定义样式类
+                classDef agent1 fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#fff;
+                classDef agent2 fill:#312e81,stroke:#a78bfa,stroke-width:2px,color:#fff;
+                classDef agent3 fill:#4c1d95,stroke:#f472b6,stroke-width:2px,color:#fff;
+                classDef agent4 fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#fff;
+                classDef agent5 fill:#7f1d1d,stroke:#f87171,stroke-width:2px,color:#fff;
+                classDef database fill:#172554,stroke:#60a5fa,stroke-width:3px,stroke-dasharray: 5 5,color:#fff;
+
+                %% ================= AGENT 1: 采集层 =================
+                subgraph G_A1 [Agent 1: 跨域信号采集与初筛]
+                    direction TB
+                    A1_Input[("🌐 社交媒体信号<br/>(Social Signals)")] 
+                    A2_Input[("💳 支付/虚拟资产<br/>(Financial Data)")]
+                    A3_Process[[初步清洗与对齐]]
+                    A4_Bank[银行/公安接口<br/>数据验证]
+                    
+                    A1_Input & A2_Input --> A3_Process
+                    A3_Process --> A4_Bank
+                end
+                class G_A1,A1_Input,A2_Input,A3_Process,A4_Bank agent1
+
+                %% ================= AGENT 2: 决策层 =================
+                subgraph G_A2 [Agent 2: 动态风险预测与监管]
+                    direction TB
+                    B1_Model{{🧠 神经符号融合模型<br/>(Neuro-Symbolic)}}
+                    B2_Risk[多维度风险评分]
+                    B3_Control[分级智能监管策略]
+                    B4_Alert[实时应急管控]
+
+                    B1_Model --> B2_Risk
+                    B2_Risk --> B3_Control
+                    B3_Control --> B4_Alert
+                end
+                class G_A2,B1_Model,B2_Risk,B3_Control,B4_Alert agent2
+
+                %% ================= AGENT 3: 博弈层 =================
+                subgraph G_A3 [Agent 3: 进化博弈与对抗学习]
+                    direction TB
+                    C1_Raw[原始数据集]
+                    C2_RL[🤖 强化学习器<br/>(Reinforcement Learning)]
+                    C3_Sim[模拟红蓝对抗]
+                    C4_Result[生成对抗样本]
+
+                    C1_Raw --> C2_RL
+                    C2_RL --> C3_Sim
+                    C3_Sim --> C4_Result
+                    C4_Result --"自我进化反馈"--> C2_RL
+                end
+                class G_A3,C1_Raw,C2_RL,C3_Sim,C4_Result agent3
+
+                %% ================= AGENT 4: 数据中枢 =================
+                subgraph G_A4 [Agent 4: 数据底座与整合反馈]
+                    direction TB
+                    D1_DB[("🗄️ 大型动态数据库<br/>(Dynamic Warehouse)")]
+                    D2_Stats[动态统计分析]
+                    D3_Update[全网模型权重更新]
+
+                    D1_DB <--> D2_Stats
+                    D2_Stats --> D3_Update
+                end
+                class G_A4,D1_DB,D2_Stats,D3_Update agent4
+
+                %% ================= AGENT 5: 存证层 =================
+                subgraph G_A5 [Agent 5: 可视化与司法存证]
+                    direction TB
+                    E1_Graph[构建证据图谱]
+                    E2_Vis[分层可视化输出]
+                    E3_Block[🔗 区块链存证<br/>(Blockchain)]
+                    E4_Report[生成优化建议报告]
+
+                    E1_Graph --> E2_Vis
+                    E2_Vis --> E3_Block
+                    E3_Block --> E4_Report
+                end
+                class G_A5,E1_Graph,E2_Vis,E3_Block,E4_Report agent5
+
+                %% ================= 核心链路连接 =================
+                
+                %% 1. 采集 -> 决策
+                A4_Bank == "1.清洗后的结构化数据" ==> B1_Model
+
+                %% 2. 决策 -> 博弈 (传递实时反馈)
+                B4_Alert -- "2.高危案例样本" --> C1_Raw
+
+                %% 3. 博弈 -> 数据中枢 (整合结果)
+                C4_Result -- "3.新型洗钱特征" --> D1_DB
+
+                %% 4. 数据中枢 -> 决策 (量化监管更新)
+                D3_Update == "4.更新模型参数" ==> B1_Model
+
+                %% 5. 决策 -> 数据中枢 (实时监管反馈)
+                B4_Alert -.-> D1_DB
+
+                %% 6. 数据中枢 -> 存证 (数据汇总)
+                D1_DB == "5.完整案件数据" ==> E1_Graph
+
+                %% 7. 存证 -> 数据中枢 (存证反馈)
+                E4_Report -.-> D1_DB
+
+                %% 8. 全局闭环 (Agent 1 更新)
+                D3_Update -. "6.优化采集策略" .-> A3_Process
+
+                %% 点击交互提示 (注释)
+                click B1_Model call console.log("点击了模型节点")
+        </pre>
+    </div>
+
+    <!-- 控制按钮 -->
+    <div class="controls">
+        <button class="btn" onclick="resetZoom()">重置视图</button>
+        <button class="btn" onclick="zoomIn()">放大 (+)</button>
+        <button class="btn" onclick="zoomOut()">缩小 (-)</button>
+    </div>
+
+    <script>
+        // 初始化 Mermaid
+        mermaid.initialize({ startOnLoad: true });
+
+        // 绑定缩放功能
+        let panZoomInstance;
+        
+        // 等待 Mermaid 渲染完成后加载缩放插件
+        const checkExist = setInterval(function() {
+           const svgElement = document.querySelector("#diagram-container svg");
+           if (svgElement) {
+              clearInterval(checkExist);
+              // 设置 SVG 样式以填满容器
+              svgElement.style.width = "100%";
+              svgElement.style.height = "100%";
+              
+              // 初始化 Pan-Zoom
+              panZoomInstance = svgPanZoom(svgElement, {
+                zoomEnabled: true,
+                controlIconsEnabled: false,
+                fit: true,
+                center: true,
+                minZoom: 0.5,
+                maxZoom: 10
+              });
+           }
+        }, 100);
+
+        function resetZoom() { if(panZoomInstance) panZoomInstance.reset(); }
+        function zoomIn() { if(panZoomInstance) panZoomInstance.zoomIn(); }
+        function zoomOut() { if(panZoomInstance) panZoomInstance.zoomOut(); }
+    </script>
+</body>
+</html>
